@@ -1,0 +1,84 @@
+/* Tool-specific components for the Adventure Activity Waiver & Safety-Briefing
+   Logger. style.css (shared) stays untouched; everything here is additive.
+   No dynamically-injected inline styles anywhere (trap 14): sizing is by class. */
+
+textarea { width:100%; font:inherit; font-size:.95rem; padding:11px 13px; border-radius:9px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--ink); resize:vertical; min-height:72px; }
+textarea:focus { outline:2px solid var(--tool); outline-offset:1px; border-color:var(--tool); }
+.mt { margin-top:12px; }
+
+.toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:8px; }
+.toolbar .field { margin:0; flex:1 1 220px; min-width:0; }
+
+/* status badges — solid fill + light text so small text keeps AA contrast */
+.badge { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:.72rem;
+  font-weight:600; padding:3px 9px; border-radius:999px; line-height:1.3; white-space:nowrap; }
+.badge.ok  { background:var(--ok);  color:#fff; }
+.badge.warn{ background:var(--warn);color:#fff; }
+.badge.bad { background:var(--bad); color:#fff; }
+.badge.mut { background:var(--surface-2); color:var(--ink-2); border:1px solid var(--line); }
+:root[data-theme="dark"] .badge.ok, :root[data-theme="dark"] .badge.warn, :root[data-theme="dark"] .badge.bad { color:var(--surface); }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .badge.ok,
+  :root:not([data-theme="light"]) .badge.warn, :root:not([data-theme="light"]) .badge.bad { color:var(--surface); } }
+
+/* trip-level verdict banner */
+.verdict { border-radius:var(--radius); padding:14px 16px; margin:14px 0; border:1px solid var(--line); }
+.verdict.ready { background:color-mix(in srgb,var(--ok) 12%,var(--surface)); border-color:color-mix(in srgb,var(--ok) 40%,var(--line)); }
+.verdict.not  { background:color-mix(in srgb,var(--bad) 10%,var(--surface)); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); }
+.verdict h3 { margin:0 0 6px; font-size:1rem; }
+.verdict ul { margin:6px 0 0; padding-left:20px; }
+.verdict li { color:var(--ink-2); font-size:.9rem; }
+
+/* definition rows for trip facts — stack on a phone, never a wide table */
+.facts { display:grid; grid-template-columns:1fr; gap:4px 16px; margin:10px 0; }
+@media (min-width:560px){ .facts { grid-template-columns:auto 1fr; } }
+.facts dt { font-size:.78rem; color:var(--ink-3); font-weight:600; }
+.facts dd { margin:0 0 6px; font-size:.95rem; color:var(--ink); word-break:break-word; }
+
+/* participant roster — cards, so nothing is clipped at 390px */
+.roster { list-style:none; padding:0; margin:14px 0; display:grid; gap:12px; }
+.pcard { border:1px solid var(--line); border-radius:var(--radius); padding:14px; background:var(--surface-2); }
+.pcard .top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.pcard .pname { font-weight:700; }
+.pcard .meta { font-size:.82rem; color:var(--ink-3); margin-top:2px; }
+.pcard .flags { margin:10px 0 0; padding:0; list-style:none; display:grid; gap:6px; }
+.pcard .flag { font-size:.82rem; border-radius:8px; padding:8px 10px; border:1px solid var(--line); }
+.pcard .flag.warn { background:color-mix(in srgb,var(--warn) 12%,var(--surface)); border-color:color-mix(in srgb,var(--warn) 40%,var(--line)); color:var(--ink); }
+.pcard .flag.bad  { background:color-mix(in srgb,var(--bad) 12%,var(--surface)); border-color:color-mix(in srgb,var(--bad) 40%,var(--line)); color:var(--ink); }
+.pcard .missing { font-size:.82rem; color:var(--ink-2); margin-top:8px; }
+.pcard .actions { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+.btn.sm { padding:7px 12px; font-size:.82rem; }
+
+/* medical question checklist */
+.checklist { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+.checklist li { display:flex; gap:10px; align-items:flex-start; }
+.checklist input[type=checkbox] { width:auto; margin-top:3px; flex:none; }
+.checklist label { font-size:.9rem; color:var(--ink); font-weight:400; }
+.consent { display:flex; gap:10px; align-items:flex-start; margin:14px 0; }
+.consent input[type=checkbox] { width:auto; margin-top:3px; flex:none; }
+.consent label { font-size:.9rem; color:var(--ink); font-weight:500; }
+
+/* signature pad */
+.sigwrap { margin:10px 0; }
+.sigpad { width:100%; height:150px; max-width:100%; border:1px dashed var(--line-2); border-radius:9px;
+  background:var(--surface); touch-action:none; display:block; }
+.sighint { font-size:.78rem; color:var(--ink-3); margin:4px 0 0; }
+
+/* integrity line */
+.integrity { font-family:var(--mono); font-size:.8rem; word-break:break-all; }
+.empty { text-align:center; color:var(--ink-3); padding:26px 10px; }
+.formcard { border-top:3px solid var(--tool); }
+details.med summary { cursor:pointer; font-weight:600; color:var(--ink-2); margin-bottom:8px; }
+
+/* print pack: hidden on screen, the only thing visible when printing */
+#printPack { display:none; }
+@media print {
+  body > *:not(#printPack) { display:none !important; }
+  #printPack { display:block !important; color:#000; }
+  #printPack h2 { font-size:1.2rem; margin:0 0 4px; }
+  #printPack .ppart { page-break-inside:avoid; border:1px solid #999; border-radius:6px; padding:12px; margin:12px 0; }
+  #printPack .sig { border:1px solid #bbb; max-width:320px; height:auto; }
+  #printPack .facts dt { color:#333; }
+  #printPack .stamp { font-family:var(--mono); font-size:11px; word-break:break-all; border-top:1px solid #999; margin-top:14px; padding-top:8px; }
+  #printPack .draft { color:#b00; font-weight:700; border:2px solid #b00; padding:4px 8px; display:inline-block; }
+}

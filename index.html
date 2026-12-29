@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Adventure activity waiver &amp; safety-briefing logger · Open MSME</title>
+  <meta name="description" content="Record each guest's medical self-declaration, emergency contact, signed liability waiver and safety-briefing acknowledgement on your own device, offline, and print a dated, tamper-evident pack for your insurer. Free for adventure operators in India and the Philippines.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Adventure activity waiver &amp; safety-briefing logger · Open MSME">
+  <meta property="og:description" content="Offline waiver, medical self-declaration and safety-briefing register for adventure operators — print a dated, hash-verified pack for insurers.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">adventure waivers</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tourism · India &amp; Philippines</div>
+        <h1>Adventure activity waiver &amp; safety-briefing logger</h1>
+        <p class="lede">Record each guest's medical self-declaration, emergency contact, signed liability waiver and safety-briefing acknowledgement — on your own device, offline — then print a dated pack for your insurer. Nothing leaves this browser.</p>
+        <div class="who">
+          <span class="pill">Rafting · trekking · diving · zip-line · canyoneering</span>
+          <span class="pill">Works offline</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="card">
+        <h2>Trips &amp; records</h2>
+        <div class="toolbar">
+          <div class="field">
+            <label for="tripSel">Select a trip</label>
+            <select id="tripSel" aria-label="Select a trip"></select>
+          </div>
+          <button class="btn primary" id="newTrip" type="button">New trip</button>
+        </div>
+
+        <div id="emptyState" class="empty">
+          <p>No trips yet. Start a trip, then add each guest's waiver, medical self-declaration and briefing acknowledgement.</p>
+        </div>
+
+        <div id="tripDetail" hidden>
+          <dl class="facts" id="tripFacts"></dl>
+          <div class="btnrow">
+            <button class="btn ghost sm" id="editTrip" type="button">Correct trip details</button>
+            <button class="btn ghost sm" id="signoffBtn" type="button">Instructor sign-off</button>
+          </div>
+
+          <div class="verdict" id="tripVerdict" role="status" aria-live="polite"></div>
+
+          <div class="btnrow">
+            <button class="btn primary" id="addPart" type="button">Add participant</button>
+            <button class="btn ghost" id="printPackBtn" type="button">Print insurer pack</button>
+          </div>
+
+          <ul class="roster" id="roster"></ul>
+        </div>
+      </section>
+
+      <!-- Trip form (new / correction) -->
+      <section class="card formcard" id="tripForm" hidden>
+        <h2 id="tripFormTitle">New trip</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="f_activity">Activity</label>
+            <div class="inp"><input type="text" id="f_activity" placeholder="e.g. Grade III river rafting"></div>
+          </div>
+          <div class="field">
+            <label for="f_date">Activity date</label>
+            <div class="inp"><input type="date" id="f_date"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f_location">Location</label>
+            <div class="inp"><input type="text" id="f_location" placeholder="e.g. Rishikesh, Shivpuri stretch"></div>
+          </div>
+          <div class="field">
+            <label for="f_operator">Operator / company</label>
+            <div class="inp"><input type="text" id="f_operator" placeholder="your registered operator name"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f_instructor">Lead instructor / guide</label>
+          <div class="inp"><input type="text" id="f_instructor" placeholder="full name of the person leading"></div>
+        </div>
+        <div class="field">
+          <label for="f_briefing">Safety-briefing points covered <span class="hint">what guests were told</span></label>
+          <textarea id="f_briefing" rows="4" placeholder="e.g. how to sit, hold and float; commands; what to do if thrown out; wear the helmet and PFD at all times"></textarea>
+        </div>
+        <div class="field">
+          <label for="f_waiver">Liability waiver text guests sign against <span class="hint">your own wording</span></label>
+          <textarea id="f_waiver" rows="4" placeholder="Paste the waiver wording your guests agree to. It is saved exactly as signed and cannot be edited afterwards for guests already signed."></textarea>
+        </div>
+        <p class="note" id="correctNote" hidden>You are recording a <strong>correction</strong>. The original is kept and remains in the signed record; this new version supersedes it and is marked as a correction.</p>
+        <div class="btnrow">
+          <button class="btn primary" id="saveTrip" type="button">Save trip</button>
+          <button class="btn ghost" id="cancelTrip" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Participant form -->
+      <section class="card formcard" id="partForm" hidden>
+        <h2 id="partFormTitle">Add participant</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="p_name">Full name</label>
+            <div class="inp"><input type="text" id="p_name" placeholder="as on an ID"></div>
+          </div>
+          <div class="field">
+            <label for="p_dob">Date of birth</label>
+            <div class="inp"><input type="date" id="p_dob"></div>
+          </div>
+        </div>
+        <p class="note" id="minorNote" hidden>This date of birth is under 18 on the activity date. A parent or guardian must sign, not the participant. Fill the guardian fields below.</p>
+
+        <div class="row2">
+          <div class="field">
+            <label for="p_emName">Emergency contact name</label>
+            <div class="inp"><input type="text" id="p_emName" placeholder="who to call"></div>
+          </div>
+          <div class="field">
+            <label for="p_emPhone">Emergency contact phone</label>
+            <div class="inp"><input type="text" id="p_emPhone" inputmode="tel" placeholder="+91… / +63…"></div>
+          </div>
+        </div>
+
+        <details class="med" open>
+          <summary>Medical self-declaration</summary>
+          <p class="sighint">Tick any that apply. A declared condition does not stop the activity — it tells the instructor to assess fitness. This is a self-declaration, not a medical clearance.</p>
+          <ul class="checklist" id="medList"></ul>
+          <div class="field mt">
+            <label for="p_other">Other conditions / medication <span class="hint">optional</span></label>
+            <textarea id="p_other" rows="2" placeholder="anything a first-aider should know"></textarea>
+          </div>
+        </details>
+
+        <div class="consent">
+          <input type="checkbox" id="p_fit">
+          <label for="p_fit">I declare the information above is true and that I am medically fit to take part in this activity.</label>
+        </div>
+
+        <div class="sigwrap">
+          <label for="p_sig">Liability waiver — signature</label>
+          <p class="sighint" id="waiverShown">Sign below to accept the waiver wording recorded for this trip.</p>
+          <canvas class="sigpad" id="p_sig" width="600" height="150" aria-label="Signature pad: draw the participant signature"></canvas>
+          <p class="sighint">Draw with a finger or mouse. <button class="btn ghost sm" id="p_sigClear" type="button">Clear signature</button></p>
+        </div>
+
+        <div class="consent">
+          <input type="checkbox" id="p_brief">
+          <label for="p_brief">I received and understood the safety briefing for this activity.</label>
+        </div>
+
+        <div id="guardianBlock" hidden>
+          <div class="field">
+            <label for="p_gName">Parent / guardian name</label>
+            <div class="inp"><input type="text" id="p_gName" placeholder="signing on behalf of a minor"></div>
+          </div>
+          <div class="sigwrap">
+            <label for="p_gSig">Parent / guardian signature</label>
+            <canvas class="sigpad" id="p_gSig" width="600" height="150" aria-label="Signature pad: draw the guardian signature"></canvas>
+            <p class="sighint"><button class="btn ghost sm" id="p_gSigClear" type="button">Clear signature</button></p>
+          </div>
+        </div>
+
+        <p class="note" id="partCorrectNote" hidden>You are recording a <strong>correction</strong> to an existing record. The original stays in the signed register; this supersedes it and is marked as a correction.</p>
+        <div class="btnrow">
+          <button class="btn primary" id="savePart" type="button">Save record</button>
+          <button class="btn ghost" id="cancelPart" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Instructor sign-off form -->
+      <section class="card formcard" id="signoffForm" hidden>
+        <h2>Instructor safety-briefing sign-off</h2>
+        <p class="sighint">The lead instructor confirms the safety briefing recorded for this trip was actually delivered to the guests listed.</p>
+        <div class="field">
+          <label for="so_name">Instructor name</label>
+          <div class="inp"><input type="text" id="so_name"></div>
+        </div>
+        <div class="sigwrap">
+          <label for="so_sig">Instructor signature</label>
+          <canvas class="sigpad" id="so_sig" width="600" height="150" aria-label="Signature pad: draw the instructor signature"></canvas>
+          <p class="sighint"><button class="btn ghost sm" id="so_sigClear" type="button">Clear signature</button></p>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary" id="saveSignoff" type="button">Record sign-off</button>
+          <button class="btn ghost" id="cancelSignoff" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Integrity &amp; backup</h2>
+        <p class="sighint">Every record is linked in a SHA-256 hash chain. Verifying re-walks the chain and names the first entry that was altered or removed — this is what makes the exported pack tamper-evident.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="verifyBtn" type="button">Verify records</button>
+          <button class="btn ghost" id="exportBtn" type="button">Download backup (.json)</button>
+          <button class="btn ghost" id="importBtn" type="button">Restore from backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="integrity" id="verifyOut" role="status" aria-live="polite"></p>
+        <div class="note">
+          Records live only in <strong>this browser on this device</strong>. They do <strong>not</strong> sync to the cloud or to your other phones or laptops, and clearing this browser's data erases them. Download a backup after each trip and keep it somewhere safe. The backup and any printout hold guests' health and contact details — store them as you would any confidential record; only people you share this device or file with can read them.
+        </div>
+      </section>
+
+      <section class="prose">
+        <h2>What this tool does</h2>
+        <p>Operators of risky activities often run on a verbal "you're fine, right?" and a photocopied form. When something goes wrong, there is no proof the guest declared their medical fitness, signed a waiver, or was given a safety briefing — and insurers reject the claim. This logger captures that evidence at the river bank or the dive shop, on the guide's own phone, with no signal needed.</p>
+        <p>For each <strong>trip</strong> you record the activity, date, operator, lead instructor and the exact briefing and waiver wording. For each <strong>guest</strong> you capture a medical self-declaration, an emergency contact, a drawn signature on the waiver, and a tick that they received the briefing. The lead instructor signs off that the briefing was delivered. The tool then tells you, per guest and per trip, exactly what is still missing, and prints a dated pack you can hand or email to your insurer.</p>
+
+        <h2>A worked example <span class="hint">(made-up data)</span></h2>
+        <p>A rafting operator runs a Grade III trip on 29 Dec 2026 with four guests. Three are adults who sign their own waivers; one is 15, so the tool marks her record incomplete until a parent signs. One adult ticks "asthma" — the tool does not block him, but stamps his card red: <em>a self-declaration is not medical clearance; the instructor must assess fitness</em>. The guide signs off the briefing. The trip verdict flips to "pack ready" only once the guardian signs and every field is filled. The printed pack shows all four records, the signatures, the briefing text, the sign-off and a hash stamp.</p>
+
+        <h2>The rules behind it</h2>
+        <p>Safety norms for adventure activities are set mostly at state level and are still being standardised; a signed waiver's legal weight varies and is unsettled. This tool does <strong>not</strong> decide whether your waiver is enforceable or whether you are compliant — it records that the steps happened. Confirm what your state, your activity's standard and your insurer require. The named references are in the <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">project</a> README.</p>
+
+        <details class="assumptions">
+          <summary>Assumptions &amp; limits</summary>
+          <p>Age of majority is taken as <strong>18</strong> (Indian Majority Act 1875, as amended; Philippines RA 6809). Below that, a guardian must sign and the record is incomplete without a guardian signature.</p>
+          <p>"Pack ready" means only that every piece of evidence the tool tracks has been captured. It is <strong>not</strong> a statement that the waiver is legally valid, that the guest is fit, or that you are compliant.</p>
+          <p>Records are <strong>append-only</strong>: nothing can be edited or deleted. A mistake is fixed by recording a <em>correction</em>, which keeps the original and supersedes it, visibly marked. The activity date and the time a record was captured are stored separately.</p>
+          <p>The waiver and briefing wording are saved <em>inside</em> each signed record, so changing a trip's template later never rewrites what a guest already agreed to.</p>
+        </details>
+
+        <div class="note">Evidence capture to support an insurance claim — not legal advice, not a compliance certificate, and not a substitute for a medical assessment.</div>
+      </section>
+    </div>
+  </main>
+
+  <div id="printPack"></div>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
