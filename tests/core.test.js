@@ -102,6 +102,29 @@ test("minor needs a guardian signature; adult does not", () => {
   assert.equal(r.ready, true);
 });
 
+test("a minor is complete on the guardian signature alone — not blocked for the minor's own", () => {
+  // The UI tells the guide the participant must NOT sign — the guardian signs instead.
+  // A guide who follows that instruction captures only the guardian signature.
+  const minor = {
+    name: "Tara", dob: "2012-03-10", // 14 on the trip date
+    emergencyName: "R Rao", emergencyPhone: "+91 90000 00000",
+    medical: {}, otherConditions: "", declaredFit: true,
+    waiverSigned: false, signature: "",            // minor did NOT sign (as instructed)
+    briefingAck: true,
+    guardianName: "R Rao", guardianSignature: "data:sig"
+  };
+  const r = A.recordCompleteness(minor, TRIP_DATE);
+  assert.ok(!r.missing.includes("liability waiver signature"),
+    "a minor must not be asked for their own waiver signature");
+  assert.equal(r.ready, true, "guardian signature completes a minor record");
+
+  // An adult, by contrast, still owes their own signature.
+  const adult = Object.assign({}, minor, { dob: "1990-05-01", guardianName: "", guardianSignature: "" });
+  const ra = A.recordCompleteness(adult, TRIP_DATE);
+  assert.equal(ra.ready, false);
+  assert.ok(ra.missing.includes("liability waiver signature"));
+});
+
 test("ageOn counts whole years and handles a birthday not yet reached", () => {
   assert.equal(A.ageOn("2009-12-30", "2026-12-29"), 16); // day before 17th birthday
   assert.equal(A.ageOn("2009-12-29", "2026-12-29"), 17); // exactly 17th birthday

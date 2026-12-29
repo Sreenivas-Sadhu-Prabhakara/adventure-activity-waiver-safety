@@ -243,15 +243,20 @@
     if (!String(p.emergencyName || "").trim()) missing.push("emergency contact name");
     if (!String(p.emergencyPhone || "").trim()) missing.push("emergency contact phone");
     if (!p.declaredFit) missing.push("signed medical self-declaration");
-    if (!p.waiverSigned || !p.signature) missing.push("liability waiver signature");
     if (!p.briefingAck) missing.push("safety-briefing acknowledgement");
 
-    // Minors: the participant's own signature does not stand; a guardian must sign.
+    // Who signs the liability waiver depends on age. An adult signs for themselves;
+    // for a minor the participant's own signature does not stand, so a parent/guardian
+    // signs INSTEAD (not in addition) — matching the instruction shown in the UI
+    // ("a parent/guardian must sign, not the participant"). Requiring both would make
+    // a correctly-completed minor record read as incomplete forever.
     if (isMinor(age)) {
       flags.push({ level: "warn", text: "Participant is a minor (" + age + "): a parent/guardian must sign, not the participant." });
       if (!String(p.guardianName || "").trim() || !p.guardianSignature) {
         missing.push("parent/guardian signature");
       }
+    } else if (!p.waiverSigned || !p.signature) {
+      missing.push("liability waiver signature");
     }
 
     // A declared condition is a self-declaration, never medical clearance.

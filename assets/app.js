@@ -325,18 +325,21 @@
       dl.appendChild(el("dt", null, row[0])); dl.appendChild(el("dd", null, row[1] || "—"));
     });
     pp.appendChild(dl);
-    if (trip.waiver) { pp.appendChild(el("p", null, "Waiver wording: " + trip.waiver)); }
 
     parts.forEach(function (p) {
       var c = A.recordCompleteness(p, trip.date);
       var box = el("div", "ppart");
       box.appendChild(el("h3", null, p.name + (c.ready ? "" : "  — INCOMPLETE")));
       var d = el("dl", "facts");
+      // The waiver shown is the wording THIS guest signed (snapshotted in the entry),
+      // never the trip's current template — editing the template later must not
+      // rewrite what a guest already agreed to.
       [["Age", c.age != null ? String(c.age) : "unknown"],
        ["Emergency contact", (p.emergencyName || "—") + " · " + (p.emergencyPhone || "—")],
        ["Declared medically fit", p.declaredFit ? "yes" : "NO"],
        ["Received safety briefing", p.briefingAck ? "yes" : "NO"],
-       ["Declared conditions", c.declared.length ? c.declared.join("; ") : "none declared"]].forEach(function (row) {
+       ["Declared conditions", c.declared.length ? c.declared.join("; ") : "none declared"],
+       ["Waiver signed", p.waiverText ? p.waiverText : "(no waiver wording was recorded for this guest)"]].forEach(function (row) {
         d.appendChild(el("dt", null, row[0])); d.appendChild(el("dd", null, row[1]));
       });
       box.appendChild(d);
